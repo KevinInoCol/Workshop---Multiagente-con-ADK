@@ -1,0 +1,21 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+__pycache__/
+.venv/
+*.pem
+*.key
+*credentials*.json
+
+# symlinks a skills globales
+.claude/skills/adk-agent-structure
+.claude/skills/adk-docs-first
+.claude/skills/agent-prompt-yaml-format
+.claude/skills/env-secrets-use-dont-read
+.claude/skills/gcp-agent-service-account
+.claude/skills/gcp-cloud-run-deploy
+.claude/skills/gcp-gemini-agent-platform-auth
+.claude/skills/python-module-structure
+.claude/skills/react-agent-frontend
+.claude/skills/skill-mirror
