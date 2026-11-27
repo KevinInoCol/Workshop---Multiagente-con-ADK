@@ -1,0 +1,9 @@
+google-adk[gcp]
+google-cloud-bigquery
+python-dotenv
+pyyaml
+fastapi
+uvicorn[standard]
+matplotlib
+pandas
+db-dtypes

@@ -1,0 +1,15 @@
+# Parámetros de generación. Gemini 3+: temperature 1.0 y thinking_level (no thinking_budget).
+llm:
+  provider: gemini
+  model: gemini-3.5-flash        # override: GEMINI_MODEL
+  temperature: 1.0
+
+# Nivel de razonamiento por agente: minimal | low | medium | high
+# Override global (todos los agentes): GEMINI_THINKING_LEVEL
+agentes:
+  orquestador:
+    thinking_level: low
+  agente_sql:
+    thinking_level: medium       # generar SQL correcto es lo que más razonamiento pide
+  agente_graficas:
+    thinking_level: low
