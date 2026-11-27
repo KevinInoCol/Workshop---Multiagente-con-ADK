@@ -1,0 +1,15 @@
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.pyc
+.env
+.env.*
+.gcr-build
+.DS_Store
+node_modules
+*.ipynb
+notebooks/
+tests/
+README.md

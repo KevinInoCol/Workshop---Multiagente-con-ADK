@@ -1,0 +1,19 @@
+# FastAPI en Cloud Run. El codigo de la app vive en ./application
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=True \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PORT=8080
+
+WORKDIR /usr/src/app
+
+COPY ./requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+ENV PYTHONPATH=/usr/src/app/application
+COPY ./application ./application
+
+EXPOSE 8080
+
+# --proxy-headers para que la app vea el esquema/host reales detras de Cloud Run.
+CMD uvicorn application.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers

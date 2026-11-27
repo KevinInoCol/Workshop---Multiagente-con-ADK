@@ -1,0 +1,41 @@
+# ---------------------------------------------------------------------------
+# Manifiesto unico de despliegue a Cloud Run (skill gcp-cloud-run-deploy).
+# De aqui se generan service.yaml, cloudbuild.yaml y gcr-service-policy.yaml
+# dentro de .gcr-build/. Nunca edites esos archivos a mano.
+# ---------------------------------------------------------------------------
+
+# --- Obligatorio --------------------------------------------------
+project: PROYECTO-GCP              # ID del proyecto (no el nombre)
+region: us-central1
+repository: repo-mi-app            # repositorio Docker en Artifact Registry
+image: imagen-mi-app               # nombre de la imagen dentro del repo
+service: servicio-mi-app           # nombre del servicio en Cloud Run
+
+# --- Imagen -------------------------------------------------------
+tag: latest
+dockerfile: Dockerfile.prod
+context: .
+build: local                       # local (docker buildx) | cloudbuild
+
+# --- Servicio -----------------------------------------------------
+port: 8080                         # debe coincidir con el puerto que escucha el contenedor
+allow_unauthenticated: true        # true = publico (allUsers / roles/run.invoker)
+
+# --- Runtime ------------------------------------------------------
+cpu: "1"
+memory: 512Mi
+min_instances: 0                   # 1 evita el arranque en frio (cuesta dinero)
+max_instances: 3
+concurrency: 80
+timeout: 300                       # segundos
+session_affinity: false            # true para Streamlit/websockets con max_instances > 1
+service_account: ""                # correo de la SA del servicio (vacio = la por defecto)
+execution_environment: ""          # gen1 | gen2 | vacio
+
+# --- Variables de entorno (valores no sensibles) ------------------
+env:
+  APP_ENV: production
+
+# --- Secretos de Secret Manager: VAR: nombre-del-secreto:version --
+secrets:
+#  OPENAI_API_KEY: openai-api-key:latest
