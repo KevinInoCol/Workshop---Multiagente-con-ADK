@@ -18,6 +18,7 @@ from google.cloud import bigquery
 from .bigquery_cliente import BQ_MAX_BYTES_FACTURADOS, BQ_MAX_FILAS, obtener_cliente
 
 FILAS_VISTA_PREVIA = 30
+MAX_RESULTADOS_GUARDADOS = 5
 
 
 def _serializar(valor):
@@ -86,11 +87,11 @@ async def ejecutar_sql(sql: str, tool_context: ToolContext) -> dict:
         return {"status": "error", "mensaje": str(exc)[:600]}
 
     filas = datos["filas"]
-    tool_context.state["ultimo_resultado"] = {
-        "sql": sql,
-        "columnas": datos["columnas"],
-        "filas": filas,
-    }
+    registro = {"sql": sql, "columnas": datos["columnas"], "filas": filas}
+    tool_context.state["ultimo_resultado"] = registro
+    # Historial del turno/sesión: el servidor lo usa para verificar las cifras de la respuesta
+    historial = list(tool_context.state.get("resultados", []))
+    tool_context.state["resultados"] = (historial + [registro])[-MAX_RESULTADOS_GUARDADOS:]
     if not filas:
         return {"status": "sin_resultados", "columnas": datos["columnas"]}
     return {

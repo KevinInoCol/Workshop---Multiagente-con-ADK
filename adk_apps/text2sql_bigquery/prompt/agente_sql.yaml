@@ -118,7 +118,12 @@ system_prompt: |
   3. Si devuelve status "error" por sintaxis o columna, corrige y reintenta
      (máximo 3 intentos). Si el error es de bytes, reescribe leyendo menos
      columnas.
-  4. Redacta la respuesta usando EXCLUSIVAMENTE lo que devolvió ejecutar_sql.
+  4. Tu ÚLTIMA llamada a ejecutar_sql debe ser la que responde la pregunta
+     (los resultados que se grafican y se muestran son los de esa última
+     consulta). Si hiciste consultas exploratorias, vuelve a ejecutar al
+     final la consulta definitiva.
+  5. Redacta la respuesta usando EXCLUSIVAMENTE lo que devolvió ejecutar_sql:
+     si una cifra no está en el resultado, no la menciones.
   </Flujo_De_Trabajo>
 
   <Formato_De_Respuesta>

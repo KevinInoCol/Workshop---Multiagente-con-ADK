@@ -11,6 +11,7 @@ Ejecutar (desde adk_apps/, un servidor por proceso):
 
 import base64
 import os
+import re
 import uuid
 from pathlib import Path
 
@@ -52,6 +53,37 @@ api.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+PATRON_NUMERO = re.compile(r"(?<![\w.])\d{1,3}(?:,\d{3})+(?:\.\d+)?|(?<![\w.])\d+(?:\.\d+)?")
+
+
+def _numeros_de_resultados(resultados: list[dict]) -> set[float]:
+    """Todos los valores numéricos presentes en los resultados de BigQuery."""
+    valores: set[float] = set()
+    for resultado in resultados:
+        for fila in resultado.get("filas", []):
+            for celda in fila:
+                if isinstance(celda, (int, float)) and not isinstance(celda, bool):
+                    valores.add(round(float(celda), 2))
+    return valores
+
+
+def verificar_cifras(texto: str, resultados: list[dict]) -> list[str]:
+    """Cifras del texto que NO aparecen en ningún resultado (posible dato inventado).
+
+    Se ignoran números pequeños (< 100) y años, que suelen ser ordinales o fechas.
+    Los totales que el modelo calcule por su cuenta también se marcan: es lo buscado.
+    """
+    reales = _numeros_de_resultados(resultados)
+    sospechosas = []
+    for crudo in PATRON_NUMERO.findall(texto):
+        valor = float(crudo.replace(",", ""))
+        if valor < 100 or (1900 <= valor <= 2100 and "," not in crudo and "." not in crudo):
+            continue
+        if not any(abs(valor - real) <= max(0.06, abs(real) * 0.0005) for real in reales):
+            sospechosas.append(crudo)
+    return list(dict.fromkeys(sospechosas))
 
 
 class PeticionChat(BaseModel):
@@ -105,6 +137,10 @@ async def chat(peticion: PeticionChat) -> dict:
     )
     ultimo = (sesion.state.get("ultimo_resultado") if sesion else None) or {}
 
+    cifras_no_verificadas = (
+        verificar_cifras(respuesta_final, sesion.state.get("resultados", [])) if sesion and consultas else []
+    )
+
     graficas = []
     for nombre in dict.fromkeys(archivos):
         parte = await artifact_service.load_artifact(
@@ -133,6 +169,7 @@ async def chat(peticion: PeticionChat) -> dict:
             if consultas
             else None
         ),
+        "cifras_no_verificadas": cifras_no_verificadas,
         "tokens": tokens,
     }
 
